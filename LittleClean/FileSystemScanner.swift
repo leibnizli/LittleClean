@@ -1665,6 +1665,7 @@ nonisolated struct FileSystemScanner: Sendable {
             isSelected: false,
             isDisplayOnly: true,
             finderPath: item.finderPath ?? item.pathDescription,
+            finderPaths: item.finderPaths,
             displayPath: item.displayPath,
             description: item.description,
             isAtomicSelection: item.isAtomicSelection,
@@ -1949,6 +1950,7 @@ nonisolated struct FileSystemScanner: Sendable {
                     ),
                     isDisplayOnly: true,
                     finderPath: sortedPaths.first ?? expandedPath,
+                    finderPaths: sortedPaths,
                     description: noteKey,
                     pendingSizePaths: sortedPaths
                 )

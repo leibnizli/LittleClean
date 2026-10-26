@@ -438,10 +438,10 @@ private struct ModeListPane: View {
             .width(min: 90, ideal: 110, max: 150)
 
             TableColumn("") { item in
-                let target = item.isDisplayOnly ? item.finderPath : item.pathDescription
-                if let target, !target.isEmpty {
+                let targets = item.finderRevealPaths
+                if !targets.isEmpty {
                     Button {
-                        viewModel.openInFinder(pathDescription: target)
+                        viewModel.openInFinder(paths: targets)
                     } label: {
                         Image(systemName: "magnifyingglass")
                     }
@@ -475,10 +475,10 @@ private struct ModeListPane: View {
             }
         }
 
-        let target = item.isDisplayOnly ? item.finderPath : item.pathDescription
-        if let target, !target.isEmpty {
+        let targets = item.finderRevealPaths
+        if !targets.isEmpty {
             Button("Reveal in Finder") {
-                viewModel.openInFinder(pathDescription: target)
+                viewModel.openInFinder(paths: targets)
             }
         }
     }

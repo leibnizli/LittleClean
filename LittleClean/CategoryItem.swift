@@ -17,6 +17,8 @@ nonisolated struct CategoryItem: Identifiable, @unchecked Sendable {
     // Real filesystem location to reveal in Finder (display-only nodes use a label as pathDescription)
     var isDisplayOnly: Bool = false
     var finderPath: String? = nil
+    // Multiple real filesystem locations for aggregate rows (e.g. all devices of a runtime)
+    var finderPaths: [String]? = nil
     // Override label shown in the Path column (used to show ancestor context in search results)
     var displayPath: String? = nil
     // Short description shown in the "Note" column (what this dir/tool is)
@@ -29,6 +31,15 @@ nonisolated struct CategoryItem: Identifiable, @unchecked Sendable {
     var isRequiredSelectionDetail: Bool = false
     // Paths to measure later (e.g. simulator version groups listed before sizing).
     var pendingSizePaths: [String]? = nil
+
+    // Paths to hand to Finder; aggregate display-only rows may map to several locations.
+    var finderRevealPaths: [String] {
+        if isDisplayOnly {
+            let paths = finderPaths ?? finderPath.map { [$0] } ?? []
+            return paths.filter { !$0.isEmpty }
+        }
+        return pathDescription.isEmpty ? [] : [pathDescription]
+    }
 }
 
 nonisolated enum SelectionState {

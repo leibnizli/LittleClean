@@ -269,12 +269,12 @@ final class ContentViewModel: ObservableObject {
         }
     }
 
-    func openInFinder(pathDescription: String) {
-        let expandedPath = NSString(string: pathDescription).expandingTildeInPath
-        let url = URL(fileURLWithPath: expandedPath)
-        var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: expandedPath, isDirectory: &isDirectory) else { return }
-        NSWorkspace.shared.activateFileViewerSelecting([url])
+    func openInFinder(paths: [String]) {
+        let urls = paths.map { path in
+            URL(fileURLWithPath: NSString(string: path).expandingTildeInPath)
+        }.filter { FileManager.default.fileExists(atPath: $0.path) }
+        guard !urls.isEmpty else { return }
+        NSWorkspace.shared.activateFileViewerSelecting(urls)
     }
 
     func openFullDiskAccessSettings() {
