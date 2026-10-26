@@ -16,7 +16,7 @@ LittleClean 是一款强大而智能的 macOS 系统清理及开发者工具管�
 ## 功能特性
 
 ### 应用卸载 (Uninstall Apps)
-轻松且彻底地移除不需要的应用程序，同时自动清理其关联的缓存、偏好设置、容器、Launch Agents 及其他残留文件。项目会移入废纸篓，必要时可恢复。卸载前会退出正在运行的目标应用。列表会标注 Homebrew Cask 与 Setapp 应用。LittleClean 自身及受保护的系统应用不可卸载。
+轻松且彻底地移除不需要的应用程序，同时自动清理其关联的缓存、偏好设置、容器、Launch Agents 及其他残留文件。项目会移入废纸篓，必要时可恢复。卸载前会退出正在运行的目标应用。列表会标注 Homebrew Cask 与 Setapp 应用。对于 Adobe 等把 Plug-ins、Presets 等资源放在应用包外层产品文件夹的安装器，会连同该专属产品文件夹一起移除。LittleClean 自身及受保护的系统应用不可卸载。
 
 也可以在 Finder 中直接卸载，无需打开 LittleClean 主窗口：
 1. 先运行一次 LittleClean，以便系统注册服务。
@@ -30,7 +30,7 @@ LittleClean 能够对占据磁盘空间的无用文件进行分类并安全清�
 - **系统废纸篓与日志:** 清空废纸篓并清理系统日志。
 - **Chrome 缓存:** 清理 `~/Library/Application Support/Google/Chrome` 下可再生的 GPU、着色器与 Service Worker 缓存。`~/Library/Caches` 里的 HTTP 缓存已包含在应用缓存中。
 - **应用保存状态:** 移除应用的 Saved Application State。
-- **已卸载应用残留:** 智能检测并移除 `~/Library/Application Support` 中已经被卸载的应用残留文件。
+- **已卸载应用残留:** 智能检测并移除 `~/Library/Application Support` 中已经被卸载的应用残留文件，以及 `/Applications` 中应用包已删除、但安装器支持文件仍保留的产品文件夹。
 - **容器残留:** 检测并移除 `~/Library/Containers` 下已无主的应用容器。
 - **扩展残留:** 检测已无主的 App Extension 脚本、Internet 插件、服务、目标程序已不存在的登录项，以及宿主 App 已卸载的系统扩展。不扫描 Safari 自身数据。
 - **Xcode 清理:** 清理 DerivedData、iOS 模拟器缓存，并自动移除失效模拟器。

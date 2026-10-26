@@ -181,6 +181,16 @@
         }
       }
     },
+    "Application Support Folder" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用支持文件夹"
+          }
+        }
+      }
+    },
     "Authenticate to modify protected files." : {
       "localizations" : {
         "zh-Hans" : {

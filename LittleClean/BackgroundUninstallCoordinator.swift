@@ -252,6 +252,9 @@ private final class BackgroundUninstallConfirmationPanel: NSObject, NSWindowDele
             return String(localized: "Application Bundle")
         }
         let path = child.pathDescription
+        if path.hasPrefix("/Applications/") || path.hasPrefix("~/Applications/") {
+            return String(localized: "Application Support Folder")
+        }
         if path.contains("/Library/Group Containers/") {
             return String(localized: "App Group Container")
         }

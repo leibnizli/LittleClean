@@ -17,7 +17,7 @@ Alternatively, you can clone the repository and build via Xcode.
 ## Features
 
 ### Uninstall Apps
-Easily and completely remove unwanted applications along with their associated caches, preferences, containers, launch agents, and other leftovers. Items are moved to Trash so you can recover them if needed. Running apps are quit before uninstall. Homebrew Cask and Setapp apps are labeled in the list. LittleClean itself and protected system apps cannot be uninstalled.
+Easily and completely remove unwanted applications along with their associated caches, preferences, containers, launch agents, and other leftovers. Items are moved to Trash so you can recover them if needed. Running apps are quit before uninstall. Homebrew Cask and Setapp apps are labeled in the list. For installers that keep resources outside the bundle (such as Adobe product folders with Plug-ins and Presets), the dedicated product folder is removed together with the app. LittleClean itself and protected system apps cannot be uninstalled.
 
 You can also uninstall from Finder without opening the LittleClean window:
 1. Launch LittleClean once so macOS can register its system service.
@@ -31,7 +31,7 @@ LittleClean categorizes and safely cleans up unnecessary files occupying your di
 - **System Trash & Logs:** Empty the trash bin and clear system logs.
 - **Chrome Cache:** Clear regenerable Chrome caches under `~/Library/Application Support/Google/Chrome` (GPU, shaders, and Service Worker caches). HTTP cache in `~/Library/Caches` is already covered by App Caches.
 - **Saved App State:** Remove saved application states for a fresh start.
-- **Uninstalled App Leftovers:** Intelligently detect and remove leftovers in `~/Library/Application Support` for applications that have been uninstalled.
+- **Uninstalled App Leftovers:** Intelligently detect and remove leftovers in `~/Library/Application Support` for applications that have been uninstalled, plus orphaned installer product folders under `/Applications` whose app bundle is gone.
 - **Container Leftovers:** Detect and remove orphaned app containers under `~/Library/Containers`.
 - **Extension Leftovers:** Detect orphaned App Extension scripts, Internet Plug-Ins, Services, login items whose program is gone, and System Extensions whose host app is gone. Safari’s own data is not scanned.
 - **Xcode Cleanup:** Clear DerivedData, iOS Simulator caches, and automatically remove unavailable simulators.

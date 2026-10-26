@@ -39,6 +39,9 @@ private nonisolated struct InstalledApplication: Sendable {
     let relatedIdentifiers: Set<String>
     // Exact entitlement group IDs only -- never used for fuzzy name matching.
     let applicationGroups: Set<String>
+    // Vendor product folder that contains the app bundle plus its shared resources
+    // (Adobe's Plug-ins/Presets/Locales, for example). Removed together with the app.
+    let companionPaths: Set<String>
     let managedPaths: Set<String>
     let installSource: String?
 }
@@ -62,7 +65,7 @@ private nonisolated final class InstalledAppIndex: @unchecked Sendable {
         "/System/Library/CoreServices",
         (NSHomeDirectory() as NSString).appendingPathComponent("Applications")
     ]
-    private static let userApplicationRoots: [String] = [
+    static let userApplicationRoots: [String] = [
         "/Applications",
         (NSHomeDirectory() as NSString).appendingPathComponent("Applications")
     ]
@@ -138,8 +141,8 @@ private nonisolated final class InstalledAppIndex: @unchecked Sendable {
         return applications
     }
 
-    // Resolve a single .app for Finder Services / App Intents. Rejects LittleClean itself,
-    // protected system apps, and bundles the user cannot delete.
+    // Resolve a single .app for Finder Services / App Intents. Rejects LittleClean itself
+    // and OS-protected apps; apps that only need administrator authorization are allowed.
     func makeApplication(
         at appPath: String,
         includingAssociations: Bool,
@@ -161,12 +164,16 @@ private nonisolated final class InstalledAppIndex: @unchecked Sendable {
             return nil
         }
         if validateRemovability {
+            // Do not gate on FileManager.isDeletableFile: it reports false whenever the
+            // bundle's parent folder is not writable by the current user, which is how
+            // Adobe, Google, and other installers put apps in /Applications. Removal
+            // still works because the cleaner falls back to the privileged helper.
+            // Only hard OS protections make an app truly non-removable.
             guard path != currentAppPath,
                   !Self.isProtectedSystemApplicationPath(resolvedPath),
                   resourceValues?.isSystemImmutable != true,
                   resourceValues?.volumeIsReadOnly != true,
-                  !Self.isApplePlatformSystemApplication(at: bundleURL),
-                  fileManager.isDeletableFile(atPath: path) else {
+                  !Self.isApplePlatformSystemApplication(at: bundleURL) else {
                 return nil
             }
         } else if path == currentAppPath || Self.isProtectedSystemApplicationPath(resolvedPath) {
@@ -221,6 +228,9 @@ private nonisolated final class InstalledAppIndex: @unchecked Sendable {
         let homebrewPath = Self.homebrewCaskPath(forResolvedAppPath: resolvedPath)
         let isSetapp = path.contains("/Applications/Setapp/")
             || path.contains("/Setapp/")
+        let companionPaths = validateRemovability
+            ? Self.companionSupportFolders(forAppAt: bundleURL)
+            : []
 
         return InstalledApplication(
             name: displayName,
@@ -229,11 +239,53 @@ private nonisolated final class InstalledAppIndex: @unchecked Sendable {
             matchingNames: matchingNames,
             relatedIdentifiers: relatedIdentifiers,
             applicationGroups: applicationGroups,
+            companionPaths: companionPaths,
             managedPaths: Set([homebrewPath].compactMap { $0 }),
             installSource: homebrewPath == nil
                 ? (isSetapp ? "Setapp" : nil)
                 : "Homebrew Cask"
         )
+    }
+
+    // Some vendors ship an app inside a product folder that also holds the app's
+    // shared resources ("Adobe Photoshop 2026/Adobe Photoshop 2026.app"). That folder
+    // belongs to the app only when it is named after the bundle and contains no other
+    // app bundle, so removing the app can safely take the whole folder.
+    private static func companionSupportFolders(forAppAt appURL: URL) -> Set<String> {
+        let fileManager = FileManager.default
+        let parentURL = appURL.deletingLastPathComponent().standardizedFileURL
+        let parentPath = parentURL.path
+        let appPath = appURL.standardizedFileURL.path
+
+        guard parentURL.pathExtension.lowercased() != "app" else { return [] }
+
+        let rootPaths = userApplicationRoots.map {
+            URL(fileURLWithPath: $0).standardizedFileURL.path
+        }
+        guard rootPaths.contains(where: { parentPath.hasPrefix($0 + "/") }) else {
+            return []
+        }
+
+        let appName = appURL.deletingPathExtension().lastPathComponent
+        let normalizedAppName = normalizeAppIdentifier(appName)
+        let normalizedParentName = normalizeAppIdentifier(parentURL.lastPathComponent)
+        guard normalizedAppName.count >= 4,
+              normalizedAppName == normalizedParentName else {
+            return []
+        }
+
+        // A vendor folder shared with another installed app must never be removed.
+        let bundles = appBundles(in: parentPath)
+        guard bundles.allSatisfy({ $0.standardizedFileURL.path == appPath }) else {
+            return []
+        }
+
+        // Nothing besides the bundle itself (and its metadata): no separate cleanup needed.
+        let hasOtherContent = ((try? fileManager.contentsOfDirectory(atPath: parentPath)) ?? [])
+            .contains { $0 != appURL.lastPathComponent }
+        guard hasOtherContent else { return [] }
+
+        return [parentPath]
     }
 
     enum UninstallTargetRejection: Error, Sendable {
@@ -574,7 +626,7 @@ private nonisolated final class InstalledAppIndex: @unchecked Sendable {
 
     // Collect every .app under a root, descending through plain folders but never into a
     // bundle's own contents (an .app or .framework holds hundreds of irrelevant files).
-    private static func appBundles(in root: String) -> [URL] {
+    static func appBundles(in root: String) -> [URL] {
         let fileManager = FileManager.default
         var bundles: [URL] = []
         var pending: [(path: String, depth: Int)] = [(root, 0)]
@@ -1242,6 +1294,7 @@ nonisolated struct FileSystemScanner: Sendable {
                 return item
             }
             let relatedPaths = (associationResult.paths[application.path] ?? [])
+                .union(application.companionPaths)
                 .union(application.managedPaths)
                 .sorted()
             return uninstallItem(for: application, relatedPaths: relatedPaths)
@@ -1300,6 +1353,7 @@ nonisolated struct FileSystemScanner: Sendable {
         let associationResult = findAssociatedPaths(for: Array(applicationsByPath.values))
         let plans = targets.map { application in
             let relatedPaths = (associationResult.paths[application.path] ?? [])
+                .union(application.companionPaths)
                 .union(application.managedPaths)
                 .sorted()
             return BackgroundUninstallPlan(
@@ -1388,6 +1442,8 @@ nonisolated struct FileSystemScanner: Sendable {
             } else {
                 description = "Application Bundle"
             }
+        } else if application.companionPaths.contains(path) {
+            description = "Application Support Folder"
         } else if application.managedPaths.contains(path) {
             description = "Homebrew Cask Installation"
         } else {
@@ -2784,6 +2840,16 @@ nonisolated struct FileSystemScanner: Sendable {
             }
         }
 
+        // Product folders left behind in /Applications after the app bundle itself was
+        // deleted (Adobe and similar installers ship resources outside the bundle).
+        for item in scanOrphanedApplicationFolders(
+            installedApps: installedApps,
+            deferSizes: deferSizes
+        ) {
+            totalBytes += item.sizeBytes
+            childItems.append(item)
+        }
+
         guard !childItems.isEmpty else { return [] }
 
         childItems.sort { $0.name.lowercased() < $1.name.lowercased() }
@@ -2811,6 +2877,135 @@ nonisolated struct FileSystemScanner: Sendable {
         )
 
         return [parentItem]
+    }
+
+    // Application folders under /Applications that no longer host an app but still carry
+    // an installer's support layout. Detecting a leftover must not rely on the app name
+    // (the app is already gone), so require both a product-style folder name and markers
+    // that only app installers create. Folders that still contain any .app are skipped.
+    private func scanOrphanedApplicationFolders(
+        installedApps: Set<String>,
+        deferSizes: Bool
+    ) -> [CategoryItem] {
+        let fileManager = FileManager.default
+        var items: [CategoryItem] = []
+
+        for root in InstalledAppIndex.userApplicationRoots {
+            guard let entries = try? fileManager.contentsOfDirectory(atPath: root) else {
+                continue
+            }
+            for entry in entries {
+                let lowerEntry = entry.lowercased()
+                guard !entry.hasPrefix("."),
+                      !lowerEntry.hasSuffix(".app"),
+                      !lowerEntry.hasSuffix(".localized"),
+                      !Self.sharedApplicationFolderNames.contains(lowerEntry),
+                      !lowerEntry.hasPrefix("python ") else {
+                    continue
+                }
+
+                let fullPath = (root as NSString).appendingPathComponent(entry)
+                var isDirectory: ObjCBool = false
+                guard fileManager.fileExists(atPath: fullPath, isDirectory: &isDirectory),
+                      isDirectory.boolValue else {
+                    continue
+                }
+                let isSymlink = (try? URL(fileURLWithPath: fullPath)
+                    .resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true
+                guard !isSymlink else { continue }
+
+                // A product folder named after an app that is still installed somewhere
+                // else is shared/versioned support, not a leftover.
+                guard !folderMatchesInstalledApp(
+                    entry,
+                    lowerFolder: lowerEntry,
+                    normalizedFolder: normalizeString(entry),
+                    installedApps: installedApps
+                ) else {
+                    continue
+                }
+
+                guard Self.looksLikeOrphanedApplicationFolder(name: entry, path: fullPath) else {
+                    continue
+                }
+
+                guard InstalledAppIndex.appBundles(in: fullPath).isEmpty else { continue }
+
+                let sizeBytes = deferSizes
+                    ? Int64(0)
+                    : calculateDirectorySize(at: fullPath, isDirectory: true)
+                let rule = CleanRule(
+                    name: entry,
+                    pathDescription: fullPath,
+                    iconName: "folder.badge.minus",
+                    iconColor: .pink,
+                    cleanType: .trashPaths([fullPath]),
+                    note: "Application Support Folder"
+                )
+                items.append(CategoryItem(
+                    name: entry,
+                    pathDescription: fullPath,
+                    iconName: rule.iconName,
+                    iconColor: rule.iconColor,
+                    sizeBytes: sizeBytes,
+                    sizeString: sizeBytes > 0 ? formatBytes(sizeBytes) : "",
+                    rule: rule,
+                    pendingSizePaths: deferSizes ? [fullPath] : nil
+                ))
+            }
+        }
+        return items
+    }
+
+    // Shared vendor/system folders that live next to apps but are not owned by one app.
+    private static let sharedApplicationFolderNames: Set<String> = [
+        "adobe", "google", "microsoft", "setapp", "utilities"
+    ]
+
+    // Directory/file groups that app installers create inside a product folder.
+    private static let orphanedSupportFolderMarkers: [Set<String>] = [
+        ["icon"],
+        ["presets"],
+        ["locales", "configuration"],
+        ["plug-ins", "plugins", "plug ins"],
+        ["resources", "frameworks", "components"],
+        ["profiles", "helpers", "support"]
+    ]
+
+    private static func looksLikeOrphanedApplicationFolder(
+        name: String,
+        path: String
+    ) -> Bool {
+        let lowerName = name.lowercased()
+        let isAdobeProduct = lowerName.hasPrefix("adobe ") && lowerName != "adobe"
+        let looksLikeProductName = isAdobeProduct
+            || name.contains(" ")
+            || name.contains(where: { $0.isNumber })
+        guard looksLikeProductName, normalizeAppIdentifier(name).count >= 4 else {
+            return false
+        }
+
+        let entries = ((try? FileManager.default.contentsOfDirectory(atPath: path)) ?? [])
+            .map { $0.lowercased() }
+        let entrySet = Set(entries)
+        let hasUninstaller = entries.contains {
+            $0.contains("uninstall") || $0.contains("卸载")
+        }
+        var signals = 0
+        for markerGroup in orphanedSupportFolderMarkers
+        where !entrySet.isDisjoint(with: markerGroup) {
+            signals += 1
+        }
+        if hasUninstaller {
+            signals += 1
+        }
+
+        // Adobe product folders are unambiguous; other product folders also need an
+        // installer marker (Icon/uninstaller) so a plain user folder is never flagged.
+        if isAdobeProduct {
+            return signals >= 1
+        }
+        return signals >= 2 && (entrySet.contains("icon") || hasUninstaller)
     }
 
     // Dynamically scan ~/Library/Containers for sandbox containers whose owning
