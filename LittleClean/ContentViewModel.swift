@@ -99,6 +99,7 @@ final class ContentViewModel: ObservableObject {
         session.categories = []
         session.selectedIDs = []
         session.hasLoaded = false
+        session.diagnosticLogCleanupSummary = nil
         loadRealDiskSpace()
 
         let scanner = scanner
@@ -589,6 +590,7 @@ final class ContentViewModel: ObservableObject {
         let cleaner = cleaner
         let cleaningMode = session.mode
         session.isCleaning = true
+        session.diagnosticLogCleanupSummary = nil
         cleaningErrorMessage = nil
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
@@ -597,6 +599,7 @@ final class ContentViewModel: ObservableObject {
                 guard let self else { return }
                 session.categories = result.categories
                 session.isCleaning = false
+                session.diagnosticLogCleanupSummary = result.diagnosticLogCleanupSummary
                 let needsAccess = result.failures.contains(where: self.requiresFullDiskAccess)
                 self.cleaningErrorNeedsFullDiskAccess = needsAccess
                 if !result.failures.isEmpty {
@@ -653,7 +656,8 @@ final class ContentViewModel: ObservableObject {
                 rebuilt.sizeString = total > 0 ? formatBytes(total) : ""
                 return rebuilt
             }
-            if cleanedIDs.contains(item.id), item.sizeBytes <= 0 {
+            if cleanedIDs.contains(item.id), item.sizeBytes <= 0,
+               item.rule.cleanType != .eraseDiagnosticLogs {
                 return nil
             }
             return item

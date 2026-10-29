@@ -19,6 +19,16 @@ final class HelperXPCDelegate: NSObject, NSXPCListenerDelegate {
 }
 
 final class HelperService: NSObject, LittleCleanHelperProtocol {
+    // A fixed operation: callers cannot supply a command, arguments, or a path.
+    func eraseDiagnosticLogs(withReply reply: @escaping (Bool, String?) -> Void) {
+        do {
+            try DiagnosticLogCommand.eraseTTLLogs()
+            reply(true, nil)
+        } catch {
+            reply(false, error.localizedDescription)
+        }
+    }
+
     func removePath(_ path: String, withReply reply: @escaping (Bool, String?) -> Void) {
         let standardized = standardizedPath(path)
         guard HelperPathPolicy.allowsRemoval(of: standardized) else {
@@ -55,6 +65,36 @@ final class HelperService: NSObject, LittleCleanHelperProtocol {
 
     private func standardizedPath(_ path: String) -> String {
         URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL.path
+    }
+}
+
+enum DiagnosticLogCommand {
+    static func eraseTTLLogs() throws {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/log")
+        process.arguments = ["erase", "--ttl"]
+        try runAndCheckExit(process)
+    }
+
+    static func runAndCheckExit(_ process: Process) throws {
+        let output = Pipe()
+        process.standardOutput = output
+        process.standardError = output
+        try process.run()
+        // Drain before waiting so a full output pipe cannot block the child.
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard process.terminationReason == .exit, process.terminationStatus == 0 else {
+            let message = String(decoding: data, as: UTF8.self)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            throw NSError(
+                domain: "LittleClean.DiagnosticLogs",
+                code: Int(process.terminationStatus),
+                userInfo: [NSLocalizedDescriptionKey: message.isEmpty
+                    ? "System diagnostic log cleanup failed (status \(process.terminationStatus))."
+                    : message]
+            )
+        }
     }
 }
 

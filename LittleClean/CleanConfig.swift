@@ -19,6 +19,7 @@ nonisolated enum CleanType: Equatable, Sendable {
     case deletePaths([String])
     case trashPaths([String])   // move an app and its related files to Trash
     case runCommand(executable: String, args: [String])
+    case eraseDiagnosticLogs
 }
 
 // LocalizedStringKey is immutable but does not declare Sendable in SwiftUI.
@@ -44,6 +45,14 @@ nonisolated struct CleanRule: Identifiable, @unchecked Sendable {
 nonisolated struct CleanConfig {
     static let defaultRules: [CleanRule] = [
         CleanRule(name: "System Logs", pathDescription: "~/Library/Logs", iconName: "doc.text.fill", iconColor: .blue, note: "System Logs"),
+        CleanRule(
+            name: "System Diagnostic Logs",
+            pathDescription: DiagnosticLogCleanup.directoryPath,
+            iconName: "waveform.path.ecg",
+            iconColor: .orange,
+            cleanType: .eraseDiagnosticLogs,
+            note: "Total diagnostic log usage"
+        ),
         CleanRule(name: "System Trash", pathDescription: "~/.Trash", iconName: "trash.fill", iconColor: .red, note: "System Trash"),
         CleanRule(name: "Xcode DerivedData", pathDescription: "~/Library/Developer/Xcode/DerivedData", iconName: "hammer.fill", iconColor: .purple, note: "Xcode DerivedData"),
         CleanRule(

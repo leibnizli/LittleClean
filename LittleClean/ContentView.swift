@@ -16,6 +16,18 @@ struct ContentView: View {
             Divider()
             modeTabs
             Divider()
+            if viewModel.scanMode == .safeCleanup,
+               let summary = viewModel.safeCleanupSession.diagnosticLogCleanupSummary {
+                HStack {
+                    Text("System diagnostic logs: \(formatBytes(summary.beforeBytes)) → \(formatBytes(summary.afterBytes)) · Reduced by \(formatBytes(summary.reducedBytes))")
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                    Spacer()
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 7)
+                Divider()
+            }
             bottomActionBar
         }
         .frame(minWidth: 720, minHeight: 460)
@@ -413,6 +425,7 @@ private struct ModeListPane: View {
                 Text(item.description ?? item.rule.note ?? "")
                     .font(.system(size: 12))
                     .foregroundColor(.secondary)
+                    .help(Text(item.description ?? item.rule.note ?? ""))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                     .contextMenu { itemContextMenu(item) }
@@ -426,7 +439,9 @@ private struct ModeListPane: View {
                         ProgressView()
                             .controlSize(.small)
                     } else {
-                        Text(item.sizeString)
+                        Text(item.rule.cleanType == .eraseDiagnosticLogs
+                             ? formatBytes(item.sizeBytes)
+                             : item.sizeString)
                             .font(.system(size: 13, design: .rounded))
                             .foregroundColor(.secondary)
                     }
@@ -470,7 +485,10 @@ private struct ModeListPane: View {
            !item.isDisplayOnly,
            !item.rule.isCheckboxHidden,
            item.sizeBytes > 0 {
-            Button(LocalizedStringKey("Clean \"\(item.name)\"")) {
+            let name = item.rule.cleanType == .eraseDiagnosticLogs
+                ? String(localized: "System Diagnostic Logs")
+                : item.name
+            Button(LocalizedStringKey("Clean \"\(name)\"")) {
                 viewModel.cleanSingleItem(item, in: session)
             }
         }

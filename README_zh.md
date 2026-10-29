@@ -28,6 +28,7 @@ LittleClean 是一款强大而智能的 macOS 系统清理及开发者工具管�
 ### 安全清理 (Safe Cleanup)
 LittleClean 能够对占据磁盘空间的无用文件进行分类并安全清理。勾选后点击 **Clean**，或通过右键菜单单独清理某一项：
 - **系统废纸篓与日志:** 清空废纸篓并清理系统日志。
+- **系统诊断日志:** 单独列出 `/private/var/db/diagnostics` 的总占用，默认不勾选。总占用不代表全部可释放：仅清理 TTL 记录，其他日志会保留。用户主动选择并通过管理员认证后，使用 macOS 内置日志工具清理 TTL 诊断记录。历史记录无法恢复，系统仍会生成新日志。完成后显示实测的清理前后占用和减少量，并刷新磁盘空间，无需全盘重扫；诊断目录本身保留。
 - **Chrome 缓存:** 清理 `~/Library/Application Support/Google/Chrome` 下可再生的 GPU、着色器与 Service Worker 缓存。`~/Library/Caches` 里的 HTTP 缓存已包含在应用缓存中。
 - **应用保存状态:** 移除应用的 Saved Application State。
 - **已卸载应用残留:** 智能检测并移除 `~/Library/Application Support` 中已经被卸载的应用残留文件，以及 `/Applications` 中应用包已删除、但安装器支持文件仍保留的产品文件夹。

@@ -15,6 +15,7 @@ final class ScanModeSession: ObservableObject {
     @Published var isCleaning = false
     @Published var isLoadingDetails = false
     @Published var hasLoaded = false
+    @Published var diagnosticLogCleanupSummary: DiagnosticLogCleanupSummary?
 
     var scanToken = 0
     var detailsLoadToken = 0

@@ -12,6 +12,7 @@ nonisolated struct CleanFailure: Sendable {
 nonisolated struct CleanResult: Sendable {
     let categories: [CategoryItem]
     let failures: [CleanFailure]
+    let diagnosticLogCleanupSummary: DiagnosticLogCleanupSummary?
 }
 
 nonisolated struct Cleaner: Sendable {
@@ -31,19 +32,28 @@ nonisolated struct Cleaner: Sendable {
             failures.append(chromeFailure)
             itemsToClean = itemsToClean.filter { !isChromeSupportCachePath($0.pathDescription) }
         }
+        var diagnosticSummary: DiagnosticLogCleanupSummary?
         for item in itemsToClean {
-            failures.append(contentsOf: cleanItem(item, privileged: privileged))
+            failures.append(contentsOf: cleanItem(item, privileged: privileged) {
+                diagnosticSummary = $0
+            })
         }
+        let categories = rebuildRemeasuringCleanedLeaves(
+            in: snapshot,
+            cleanedIDs: Set(itemsToClean.map { $0.id })
+        )
         return CleanResult(
-            categories: rebuildRemeasuringCleanedLeaves(
-                in: snapshot,
-                cleanedIDs: Set(itemsToClean.map { $0.id })
-            ),
-            failures: failures
+            categories: categories,
+            failures: failures,
+            diagnosticLogCleanupSummary: diagnosticSummary
         )
     }
 
-    private func cleanItem(_ item: CategoryItem, privileged: PrivilegedFileSession) -> [CleanFailure] {
+    private func cleanItem(
+        _ item: CategoryItem,
+        privileged: PrivilegedFileSession,
+        diagnosticLogCleanupCompleted: (DiagnosticLogCleanupSummary) -> Void
+    ) -> [CleanFailure] {
         var failures: [CleanFailure] = []
 
         func recordFailure(_ error: Error, path: String) {
@@ -59,6 +69,18 @@ nonisolated struct Cleaner: Sendable {
         switch item.rule.cleanType {
         case .none:
             break
+        case .eraseDiagnosticLogs:
+            do {
+                let summary = try DiagnosticLogCleanup.perform(
+                    measure: {
+                        scanner.calculateDirectorySize(at: DiagnosticLogCleanup.directoryPath, isDirectory: true)
+                    },
+                    erase: { try privileged.eraseDiagnosticLogs() }
+                )
+                diagnosticLogCleanupCompleted(summary)
+            } catch {
+                recordFailure(error, path: DiagnosticLogCleanup.directoryPath)
+            }
         case .deleteDirectory:
             let expandedPath = NSString(string: item.pathDescription).expandingTildeInPath
             let fileManager = FileManager.default

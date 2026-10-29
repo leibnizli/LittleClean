@@ -29,6 +29,7 @@ You can also uninstall from Finder without opening the LittleClean window:
 ### Safe Cleanup
 LittleClean categorizes and safely cleans up unnecessary files occupying your disk. Select items and click **Clean**, or use the context menu to clean a single entry:
 - **System Trash & Logs:** Empty the trash bin and clear system logs.
+- **System Diagnostic Logs:** Optionally clear TTL diagnostic logs using macOS's built-in log tool after administrator authentication. This separate entry is unchecked by default and measures the total usage of `/private/var/db/diagnostics`. Only TTL records are cleaned, so the total usage is not a promise of reclaimable space and other logs remain. Historical records cannot be restored; new logs will continue to be generated. After cleanup, LittleClean shows the measured before/after usage and reduction, and refreshes disk space without a full rescan. The diagnostics directories themselves are kept.
 - **Chrome Cache:** Clear regenerable Chrome caches under `~/Library/Application Support/Google/Chrome` (GPU, shaders, and Service Worker caches). HTTP cache in `~/Library/Caches` is already covered by App Caches.
 - **Saved App State:** Remove saved application states for a fresh start.
 - **Uninstalled App Leftovers:** Intelligently detect and remove leftovers in `~/Library/Application Support` for applications that have been uninstalled, plus orphaned installer product folders under `/Applications` whose app bundle is gone.

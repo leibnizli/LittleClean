@@ -10,4 +10,5 @@ nonisolated enum LittleCleanHelperConst {
 @objc nonisolated protocol LittleCleanHelperProtocol {
     func removePath(_ path: String, withReply reply: @escaping (Bool, String?) -> Void)
     func movePath(_ path: String, to destination: String, withReply reply: @escaping (Bool, String?) -> Void)
+    func eraseDiagnosticLogs(withReply reply: @escaping (Bool, String?) -> Void)
 }

@@ -56,6 +56,22 @@ nonisolated final class PrivilegedFileSession: @unchecked Sendable {
         )
     }
 
+    func eraseDiagnosticLogs() throws {
+        if didCancel { throw CocoaError(.userCancelled) }
+        if isHelperEnabled {
+            guard authenticateWithTouchIDOrPassword(
+                reason: String(localized: "Authenticate to clean system diagnostic logs.")
+            ) else {
+                throw CocoaError(.userCancelled)
+            }
+            try helperEraseDiagnosticLogs()
+        } else {
+            // Unlike AuthorizationExecuteWithPrivileges, do shell script reports
+            // the command's exit status, rather than just whether it was launched.
+            try eraseDiagnosticLogsWithAppleScript()
+        }
+    }
+
     private func runWithoutHelper(
         tool: String,
         arguments: [String],
@@ -83,7 +99,9 @@ nonisolated final class PrivilegedFileSession: @unchecked Sendable {
 
     // MARK: - Local Authentication (Touch ID + password)
 
-    private func authenticateWithTouchIDOrPassword() -> Bool {
+    private func authenticateWithTouchIDOrPassword(
+        reason: String = String(localized: "Authenticate to modify protected files.")
+    ) -> Bool {
         if didAuthenticateWithLocalAuthentication { return true }
         if didCancel { return false }
 
@@ -93,7 +111,6 @@ nonisolated final class PrivilegedFileSession: @unchecked Sendable {
             return false
         }
 
-        let reason = String(localized: "Authenticate to modify protected files.")
         let semaphore = DispatchSemaphore(value: 0)
         var success = false
         context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { ok, _ in
@@ -158,6 +175,35 @@ nonisolated final class PrivilegedFileSession: @unchecked Sendable {
             proxy.movePath(path, to: destination) { ok, _ in
                 finish(ok)
             }
+        }
+    }
+
+    private func helperEraseDiagnosticLogs() throws {
+        let messageLock = NSLock()
+        var failureMessage: String?
+        let success = helperCall { finish in
+            guard let proxy = self.helperProxy(onError: { finish(false) }) else {
+                finish(false)
+                return
+            }
+            proxy.eraseDiagnosticLogs { ok, message in
+                messageLock.lock()
+                failureMessage = message
+                messageLock.unlock()
+                finish(ok)
+            }
+        }
+        guard success else {
+            messageLock.lock()
+            let message = failureMessage ?? String(
+                localized: "The background helper could not complete diagnostic log cleanup. Turn off Touch ID in LittleClean Settings and try again with your administrator password."
+            )
+            messageLock.unlock()
+            throw NSError(
+                domain: "LittleClean.DiagnosticLogs",
+                code: 1,
+                userInfo: [NSLocalizedDescriptionKey: message]
+            )
         }
     }
 
@@ -272,6 +318,34 @@ nonisolated final class PrivilegedFileSession: @unchecked Sendable {
     }
 
     // MARK: - AppleScript fallback
+
+    private func eraseDiagnosticLogsWithAppleScript() throws {
+        let source = "do shell script \"/usr/bin/log erase --ttl\" with administrator privileges"
+        var errorDict: NSDictionary?
+        guard let script = NSAppleScript(source: source) else {
+            throw NSError(
+                domain: "LittleClean.DiagnosticLogs",
+                code: 1,
+                userInfo: [NSLocalizedDescriptionKey: String(
+                    localized: "Could not prepare system diagnostic log cleanup."
+                )]
+            )
+        }
+        script.executeAndReturnError(&errorDict)
+        guard let errorDict else { return }
+        let code = errorDict[NSAppleScript.errorNumber] as? Int ?? 1
+        if code == -128 || code == Int(errAuthorizationCanceled) {
+            didCancel = true
+            throw CocoaError(.userCancelled)
+        }
+        throw NSError(
+            domain: "LittleClean.DiagnosticLogs",
+            code: code,
+            userInfo: [NSLocalizedDescriptionKey:
+                errorDict[NSAppleScript.errorMessage] as? String
+                    ?? String(localized: "System diagnostic log cleanup failed.")]
+        )
+    }
 
     private func removeWithAppleScript(path: String) -> Bool {
         let script = "do shell script \"rm -rf \" & quoted form of \"\(path)\" with administrator privileges"
