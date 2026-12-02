@@ -29,5 +29,11 @@
 			</array>
 		</dict>
 	</array>
+	<key>SUFeedURL</key>
+	<string>https://static.arayofsunshine.dev/littleclean/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>Vcdc/IEDIQaVIR89Sc74S4R2jxPiYPxuNvP8fawFTlE=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
 </dict>
 </plist>

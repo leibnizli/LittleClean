@@ -51,7 +51,7 @@ nonisolated struct CleanConfig {
             iconName: "waveform.path.ecg",
             iconColor: .orange,
             cleanType: .eraseDiagnosticLogs,
-            note: "Total diagnostic log usage"
+            note: "System Diagnostic Logs"
         ),
         CleanRule(name: "System Trash", pathDescription: "~/.Trash", iconName: "trash.fill", iconColor: .red, note: "System Trash"),
         CleanRule(name: "Xcode DerivedData", pathDescription: "~/Library/Developer/Xcode/DerivedData", iconName: "hammer.fill", iconColor: .purple, note: "Xcode DerivedData"),

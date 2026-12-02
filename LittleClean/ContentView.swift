@@ -46,7 +46,6 @@ struct ContentView: View {
             }
             viewModel.ensureLoaded(.uninstallApps)
             viewModel.refreshFullDiskAccessStatus()
-            viewModel.checkForUpdates()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -279,12 +278,13 @@ struct ContentView: View {
                         .foregroundColor(.secondary)
                 }
             } else if session.mode == .safeCleanup {
+                let canClean = !session.selectedIDs.isEmpty && !session.isScanning && !session.isCleaning
                 Button {
                     viewModel.performCleanSelected(in: session)
                 } label: {
                     Text("Clean")
                 }
-                .disabled(session.selectedIDs.isEmpty || session.isScanning || session.isCleaning)
+                .disabled(!canClean)
                 .buttonStyle(.borderedProminent)
                 if !session.selectedIDs.isEmpty {
                     Text("Selected \(formatBytes(session.selectedTotalBytes))")
@@ -292,9 +292,11 @@ struct ContentView: View {
                         .foregroundColor(.secondary)
                 }
 
-                Text("App cannot accurately determine deletable items. Please review carefully.")
-                    .font(.system(size: 12))
-                    .foregroundColor(.secondary)
+                if canClean {
+                    Text("App cannot accurately determine deletable items. Please review carefully.")
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                }
             } else {
                 Text("Read-only analysis")
                     .font(.system(size: 12))
@@ -302,12 +304,6 @@ struct ContentView: View {
             }
 
             Spacer()
-
-            if let versionURL = viewModel.newVersionURL, let url = URL(string: versionURL) {
-                Link("New Version Available", destination: url)
-                    .foregroundColor(.blue)
-                    .font(.system(size: 13))
-            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 7)

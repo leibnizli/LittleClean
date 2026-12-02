@@ -3,9 +3,22 @@ import SwiftUI
 @MainActor
 struct SettingsView: View {
     @ObservedObject private var helper = PrivilegedHelperManager.shared
+    @ObservedObject private var updater = AppUpdater.shared
 
     var body: some View {
         Form {
+            Section("Updates") {
+                Toggle(
+                    "Automatically check for updates",
+                    isOn: $updater.automaticallyChecksForUpdates
+                )
+
+                Button("Check for Updates…") {
+                    updater.checkForUpdates()
+                }
+                .disabled(!updater.canCheckForUpdates)
+            }
+
             Section {
                 Toggle(
                     "Use Touch ID for protected files",
@@ -56,7 +69,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 440, height: 280)
+        .frame(width: 440, height: 360)
         .onAppear {
             helper.refresh()
         }

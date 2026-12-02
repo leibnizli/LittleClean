@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		8478CE2C30BFBF9100760554 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 8478CE2B30BFBF9100760554 /* Sparkle */; };
 		84D15171301A0B1200CB98EE /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 84D15170301A0B1200CB98EE /* Localizable.xcstrings */; };
 		84F15180101A0B1200CB980D /* LittleCleanHelper/dev.arayofsunshine.LittleClean.helper.plist in Embed Helper Daemon */ = {isa = PBXBuildFile; fileRef = 84F15180101A0B1200CB980C /* LittleCleanHelper/dev.arayofsunshine.LittleClean.helper.plist */; };
 		84F15180101A0B1200CB980E /* LittleCleanHelper in Embed Helper Daemon */ = {isa = PBXBuildFile; fileRef = 84F15180101A0B1200CB9801 /* LittleCleanHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
@@ -75,6 +76,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8478CE2C30BFBF9100760554 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -130,6 +132,7 @@
 			);
 			name = LittleClean;
 			packageProductDependencies = (
+				8478CE2B30BFBF9100760554 /* Sparkle */,
 			);
 			productName = LittleClean;
 			productReference = 84AB243230178C1F00782FA0 /* LittleClean.app */;
@@ -184,6 +187,9 @@
 			);
 			mainGroup = 84AB242930178C1F00782FA0;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				8478CE2A30BFBF9100760554 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 84AB243330178C1F00782FA0 /* Products */;
 			projectDirPath = "";
@@ -367,7 +373,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 13;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = XTWM4R2294;
 				ENABLE_APP_SANDBOX = NO;
@@ -382,7 +388,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.9.1;
+				MARKETING_VERSION = 1.9.2;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.arayofsunshine.LittleClean;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -402,7 +408,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 13;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = XTWM4R2294;
 				ENABLE_APP_SANDBOX = NO;
@@ -417,7 +423,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.9.1;
+				MARKETING_VERSION = 1.9.2;
 				PRODUCT_BUNDLE_IDENTIFIER = dev.arayofsunshine.LittleClean;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -503,6 +509,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		8478CE2A30BFBF9100760554 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.10.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8478CE2B30BFBF9100760554 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8478CE2A30BFBF9100760554 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 84AB242A30178C1F00782FA0 /* Project object */;
 }

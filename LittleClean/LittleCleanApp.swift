@@ -17,6 +17,9 @@ struct LittleCleanApp: App {
         }
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
+            CommandGroup(after: .appInfo) {
+                CheckForUpdatesMenuButton(updater: AppUpdater.shared)
+            }
             CommandGroup(replacing: .help) {
                 Link("Website", destination: URL(string: "https://arayofsunshine.dev/")!)
             }
@@ -66,6 +69,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 guard !BackgroundUninstallCoordinator.shared.receivedServiceRequest else { return }
                 self.recoverToNormalApp()
             }
+        } else {
+            AppUpdater.shared.startIfNeeded()
         }
     }
 
@@ -119,5 +124,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             window.makeKeyAndOrderFront(nil)
         }
         NSApp.activate(ignoringOtherApps: true)
+        AppUpdater.shared.startIfNeeded()
+    }
+}
+
+@MainActor
+private struct CheckForUpdatesMenuButton: View {
+    @ObservedObject var updater: AppUpdater
+
+    var body: some View {
+        Button("Check for Updates…") {
+            updater.checkForUpdates()
+        }
+        .disabled(!updater.canCheckForUpdates)
     }
 }

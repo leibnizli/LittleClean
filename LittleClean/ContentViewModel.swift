@@ -7,7 +7,6 @@ final class ContentViewModel: ObservableObject {
     @Published var totalBytes: Int64 = 0
     @Published var freeBytes: Int64 = 0
     @Published var usedBytes: Int64 = 0
-    @Published var newVersionURL: String?
     @Published var cleaningErrorMessage: String?
     @Published var cleaningErrorNeedsFullDiskAccess = false
     @Published var needsFullDiskAccess = false
@@ -19,17 +18,14 @@ final class ContentViewModel: ObservableObject {
 
     private let scanner: FileSystemScanner
     private let cleaner: Cleaner
-    private let updateChecker: UpdateChecker
     private var cancellables = Set<AnyCancellable>()
 
     init(
         scanner: FileSystemScanner = FileSystemScanner(),
-        cleaner: Cleaner = Cleaner(),
-        updateChecker: UpdateChecker = UpdateChecker()
+        cleaner: Cleaner = Cleaner()
     ) {
         self.scanner = scanner
         self.cleaner = cleaner
-        self.updateChecker = updateChecker
 
         for session in [uninstallSession, safeCleanupSession, deepAnalysisSession] {
             session.objectWillChange
@@ -152,14 +148,6 @@ final class ContentViewModel: ObservableObject {
                     scanToken: token,
                     continueWithDeepDetails: targetMode == .deepAnalysis
                 )
-            }
-        }
-    }
-
-    func checkForUpdates() {
-        updateChecker.checkForNewVersion { [weak self] url in
-            DispatchQueue.main.async {
-                self?.newVersionURL = url
             }
         }
     }
