@@ -12,11 +12,6 @@ struct SettingsView: View {
                     "Automatically check for updates",
                     isOn: $updater.automaticallyChecksForUpdates
                 )
-
-                Button("Check for Updates…") {
-                    updater.checkForUpdates()
-                }
-                .disabled(!updater.canCheckForUpdates)
             }
 
             Section {
