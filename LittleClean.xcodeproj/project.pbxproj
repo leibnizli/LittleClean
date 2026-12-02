@@ -184,6 +184,9 @@
 				en,
 				Base,
 				"zh-Hans",
+				"zh-Hant",
+				ja,
+				ko,
 			);
 			mainGroup = 84AB242930178C1F00782FA0;
 			minimizedProjectReferenceProxies = 1;

@@ -9,10 +9,20 @@
 			<dict>
 				<key>default</key>
 				<string>Uninstall with LittleClean</string>
+				<key>ja</key>
+				<string>LittleClean でアンインストール</string>
+				<key>ko</key>
+				<string>LittleClean으로 제거</string>
 				<key>zh_CN</key>
 				<string>使用 LittleClean 卸载</string>
+				<key>zh_HK</key>
+				<string>使用 LittleClean 解除安裝</string>
 				<key>zh_Hans</key>
 				<string>使用 LittleClean 卸载</string>
+				<key>zh_Hant</key>
+				<string>使用 LittleClean 解除安裝</string>
+				<key>zh_TW</key>
+				<string>使用 LittleClean 解除安裝</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>uninstallApplications</string>
