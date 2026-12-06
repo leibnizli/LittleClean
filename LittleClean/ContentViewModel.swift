@@ -273,6 +273,17 @@ final class ContentViewModel: ObservableObject {
         NSWorkspace.shared.open(url)
     }
 
+    static func openStorageSettings() {
+        guard let url = URL(
+            string: "x-apple.systempreferences:com.apple.settings.Storage"
+        ) else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    func openStorageSettings() {
+        Self.openStorageSettings()
+    }
+
     static func collectCleanableSelected(
         from items: [CategoryItem],
         selectedIDs: Set<UUID>

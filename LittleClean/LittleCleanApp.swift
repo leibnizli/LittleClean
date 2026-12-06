@@ -20,6 +20,11 @@ struct LittleCleanApp: App {
             CommandGroup(after: .appInfo) {
                 CheckForUpdatesMenuButton(updater: AppUpdater.shared)
             }
+            CommandGroup(after: .appSettings) {
+                Button("Open Storage Settings") {
+                    ContentViewModel.openStorageSettings()
+                }
+            }
             CommandGroup(replacing: .help) {
                 Link("Website", destination: URL(string: "https://arayofsunshine.dev/")!)
             }

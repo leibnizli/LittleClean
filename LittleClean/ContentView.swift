@@ -113,22 +113,12 @@ struct ContentView: View {
     private var topStatusBar: some View {
         let session = viewModel.activeSession
         return HStack(spacing: 14) {
-            HStack(spacing: 6) {
-                DiskUsagePieChart(
-                    usedBytes: viewModel.usedBytes,
-                    freeBytes: viewModel.freeBytes
-                )
-                .frame(width: 14, height: 14)
-                .help("Used \(formatBytes(viewModel.usedBytes)) · Free \(formatBytes(viewModel.freeBytes))")
-
-                Text("\(formatBytes(viewModel.usedBytes)) / \(formatBytes(viewModel.totalBytes))")
-                    .foregroundColor(.secondary)
-                    .font(.system(size: 12))
-            }
-
-            Text("Free \(formatBytes(viewModel.freeBytes))")
-                .foregroundColor(.secondary)
-                .font(.system(size: 12))
+            DiskStorageSummaryButton(
+                usedBytes: viewModel.usedBytes,
+                totalBytes: viewModel.totalBytes,
+                freeBytes: viewModel.freeBytes,
+                action: viewModel.openStorageSettings
+            )
 
             if viewModel.needsFullDiskAccess {
                 Button {
@@ -495,6 +485,67 @@ private struct ModeListPane: View {
                 viewModel.openInFinder(paths: targets)
             }
         }
+    }
+}
+
+private struct DiskStorageSummaryButton: View {
+    let usedBytes: Int64
+    let totalBytes: Int64
+    let freeBytes: Int64
+    let action: () -> Void
+
+    @State private var isHovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                HStack(spacing: 6) {
+                    DiskUsagePieChart(
+                        usedBytes: usedBytes,
+                        freeBytes: freeBytes
+                    )
+                    .frame(width: 14, height: 14)
+
+                    Text("\(formatBytes(usedBytes)) / \(formatBytes(totalBytes))")
+                        .font(.system(size: 12))
+                }
+
+                HStack(spacing: 4) {
+                    Text("Free \(formatBytes(freeBytes))")
+                        .font(.system(size: 12))
+
+                    Image(systemName: "arrow.up.forward")
+                        .font(.system(size: 9, weight: .semibold))
+                        .opacity(isHovering ? 0.75 : 0)
+                }
+            }
+            .foregroundStyle(isHovering ? .primary : .secondary)
+        }
+        .buttonStyle(StorageSummaryButtonStyle(isHovering: isHovering))
+        .padding(.leading, -6)
+        .onHover { hovering in
+            isHovering = hovering
+        }
+        .animation(.easeInOut(duration: 0.12), value: isHovering)
+        .help("Open Storage Settings")
+    }
+}
+
+private struct StorageSummaryButtonStyle: ButtonStyle {
+    let isHovering: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let backgroundOpacity: Double = configuration.isPressed
+            ? 0.11
+            : (isHovering ? 0.06 : 0)
+        configuration.label
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .background(
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(Color.primary.opacity(backgroundOpacity))
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
     }
 }
 
