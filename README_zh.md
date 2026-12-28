@@ -9,7 +9,7 @@ LittleClean 是一款强大而智能的 macOS 系统清理及开发者工具管�
 
 ## 安装与运行
 
-您可以从 [Official Website](https://arayofsunshine.dev/littleclean) 或 [Releases](https://github.com/leibnizli/LittleClean/releases) 页面下载最新编译好的版本。（最低支持 macOS 14）
+从 [GitHub Releases](https://github.com/leibnizli/LittleClean/releases/latest) 下载最新的 LittleClean 安装包（ZIP）。需要 macOS 14 或更高版本。
 
 或者，您也可以克隆仓库后使用 Xcode 编译并运行。
 
@@ -53,7 +53,7 @@ LittleClean 能够对占据磁盘空间的无用文件进行分类并安全清�
 - **可视化存储指示器:** 直观的磁盘使用情况饼图，一目了然地查看已用和可用空间。
 - **完全磁盘访问权限:** 检测是否缺少完全磁盘访问权限，必要时可打开系统设置以完成更深扫描与清理。
 - **指纹认证:** 可选。在 LittleClean → 设置 中开启后，处理受保护文件时可用 Touch ID，不必输入管理员密码。
-- **更新检查:** 发现 GitHub 上有新版本时会提示。
+- **应用更新**：Sparkle 从 GitHub Releases 检查新版本，并支持在应用内安装经过签名的更新包。
 - **双语界面:** 支持英文与简体中文。
 
 ### 如何用指纹代替密码

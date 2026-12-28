@@ -40,7 +40,7 @@
 		</dict>
 	</array>
 	<key>SUFeedURL</key>
-	<string>https://static.arayofsunshine.dev/littleclean/appcast.xml</string>
+	<string>https://github.com/leibnizli/LittleClean/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>Vcdc/IEDIQaVIR89Sc74S4R2jxPiYPxuNvP8fawFTlE=</string>
 	<key>SUEnableAutomaticChecks</key>

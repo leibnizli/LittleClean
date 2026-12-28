@@ -10,7 +10,7 @@ LittleClean is a powerful and intelligent macOS cleaner and developer tool manag
 
 ## Installation
 
-You can download the latest pre-compiled version from the [Official Website](https://arayofsunshine.dev/littleclean) or the [Releases](https://github.com/leibnizli/LittleClean/releases) page. (Requires macOS 14 or later)
+Download the latest LittleClean ZIP from [GitHub Releases](https://github.com/leibnizli/LittleClean/releases/latest). Requires macOS 14 or later.
 
 Alternatively, you can clone the repository and build via Xcode.
 
@@ -54,7 +54,7 @@ Read-only mode for complete visibility into development environments and disk us
 - **Visual Storage Indicator:** A disk usage pie chart showing used vs. free space at a glance.
 - **Full Disk Access:** Detects missing Full Disk Access and can open System Settings when needed for deeper scans and cleanup.
 - **Touch ID:** Optional. Enable it in LittleClean → Settings to use Touch ID instead of an administrator password for protected files.
-- **Update Check:** Notices when a newer release is available on GitHub.
+- **App updates:** Sparkle checks GitHub Releases and can install signed updates directly in the app.
 - **Bilingual UI:** English and Simplified Chinese.
 
 ### Use Touch ID instead of a password
